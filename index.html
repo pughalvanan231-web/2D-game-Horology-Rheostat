@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horology Rheostat — Pocket Watch Simulation</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud-bar" aria-label="Horology HUD">
+      <div class="brand">
+        <div class="watch-emblem" aria-hidden="true">⚙</div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>HOROLOGY RHEOSTAT</h1>
+            <span class="level-badge" id="levelBadge">LVL 1 / 2</span>
+          </div>
+          <span class="subtitle" id="levelSubtitle">Mechanical Training</span>
+        </div>
+      </div>
+
+      <div class="telemetry-group">
+        <div class="stat-pill">
+          <span class="stat-label">STABILITY</span>
+          <div class="mini-bar"><div class="mini-fill" id="stabilityFill"></div></div>
+          <span class="stat-value" id="hudStability">100%</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">SCORE</span>
+          <span class="stat-value" id="hudScore">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">BEST</span>
+          <span class="stat-value" id="hudBest">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">TIMER</span>
+          <span class="stat-value" id="hudTimer">00:45</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">NODE</span>
+          <span class="stat-value" id="hudNode">R1: 0.7Ω</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">SPEED</span>
+          <span class="stat-value" id="hudSpeed">122</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">COMBO</span>
+          <span class="stat-value" id="hudCombo">x1</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="resDownBtn" class="btn-brass" type="button">- Ω</button>
+        <button id="resUpBtn" class="btn-brass" type="button">+ Ω</button>
+        <button id="soundBtn" class="btn-brass" type="button">Sound: ON</button>
+        <button id="pauseBtn" class="btn-brass" type="button">Pause</button>
+        <button id="levelsBtn" class="btn-brass" type="button">Levels</button>
+        <button id="restartBtn" class="btn-brass" type="button">Restart</button>
+      </div>
+    </header>
+
+    <main class="stage-container">
+      <div class="canvas-frame">
+        <canvas id="gameCanvas" width="960" height="560" tabindex="0" aria-label="Horology Rheostat Canvas"></canvas>
+      </div>
+
+      <section id="menuOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+        <div class="card">
+          <h2 id="menuTitle">HOROLOGY RHEOSTAT</h2>
+          <p class="desc">Calibrate electrical resistance inside a giant pocket watch to control conveyor speeds, transfer gear momentum, and prevent collisions.</p>
+          <ul class="instructions">
+            <li><strong>Select Node:</strong> Click a brass rheostat dial or press <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd>.</li>
+            <li><strong>Adjust Resistance:</strong> Press <kbd>W</kbd>/<kbd>S</kbd>, <kbd>↑</kbd>/<kbd>↓</kbd>, or click <strong>- Ω / + Ω</strong>.</li>
+            <li><strong>Tip:</strong> Lower resistance = faster conveyor; higher resistance = slower conveyor.</li>
+          </ul>
+          <div class="actions">
+            <button id="playBtn" class="btn-brass btn-primary" type="button">Play</button>
+            <button id="menuLevelsBtn" class="btn-brass" type="button">Select Level</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="levelSelectOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="levelsTitle">
+        <div class="card">
+          <h2 id="levelsTitle">SELECT MECHANISM</h2>
+          <p class="desc">Choose a pocket-watch chamber to calibrate.</p>
+          <div class="level-grid">
+            <button id="selectLvl1Btn" class="level-card" type="button">
+              <strong>Level 1: Mechanical Training</strong>
+              <span>2 Rheostat Nodes &bull; 2 Conveyors &bull; No Hazards</span>
+            </button>
+            <button id="selectLvl2Btn" class="level-card" type="button">
+              <strong>Level 2: Advanced Mechanism</strong>
+              <span>4 Rheostat Nodes &bull; Moving Rings &bull; Slipping Coils</span>
+            </button>
+          </div>
+          <div class="actions">
+            <button id="closeLevelsBtn" class="btn-brass" type="button">Back</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="pauseOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+        <div class="card">
+          <h2 id="pauseTitle">MECHANISM PAUSED</h2>
+          <p class="desc">Clockwork suspended. Resume when ready.</p>
+          <div class="actions">
+            <button id="resumeBtn" class="btn-brass btn-primary" type="button">Resume</button>
+            <button id="pauseRestartBtn" class="btn-brass" type="button">Restart</button>
+            <button id="pauseMenuBtn" class="btn-brass" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="resultOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+        <div id="resultCard" class="card">
+          <h2 id="resultTitle">CALIBRATION COMPLETE!</h2>
+          <p id="resultBody">The pocket watch mechanism ran smoothly.</p>
+          <div class="actions">
+            <button id="nextLevelBtn" class="btn-brass btn-primary hidden" type="button">Next Level</button>
+            <button id="retryBtn" class="btn-brass" type="button">Replay</button>
+            <button id="resultMenuBtn" class="btn-brass" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
